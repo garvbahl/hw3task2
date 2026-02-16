@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Joe's Hotdog Stand - Task 2</title>
+
+  <style>
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    
+    .container {
+      max-width: 500px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+    }
+
+    h1 {
+      color: darkred;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    
+    button {
+      width: 100%;
+      background-color: darkred;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+   
+    #output {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    hr {
+      margin: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Joe's Hotdog Stand (Task 2)</h1>
+
+  <p>Enter your order:</p>
+
+  <div id="orderForm"></div>
+  <br>
+  <button id="placeOrderBtn">Place Order</button>
+
+  <hr>
+  <div id="output"></div>
+</div>
+
+<script>
+  alert(
+    "Welcome to Joe's Hotdog Stand!\n\n" +
+    "MENU:\n" +
+    "Hotdogs - $5.25\n" +
+    "French Fries - $3.75\n" +
+    "Drinks - $2.50\n\n" +
+    "SPECIALS:\n" +
+    "Joe's Meal Deal - $10 (1 hotdog + 1 fries + 1 drink)\n" +
+    "10% discount on orders $30 or more (before tax)"
+  );
+
+  const prices = {
+    hotdogs: 5.25,
+    fries: 3.75,
+    drinks: 2.50
+  };
+
+  const quantities = {
+    hotdogs: 0,
+    fries: 0,
+    drinks: 0
+  };
+
+  const MEAL_DEAL_PRICE = 10.00;
+  const TAX_RATE = 0.0625;
+
+  function showMoney(amount) {
+    let rounded = Math.round(amount * 100) / 100;
+    let dollars = Math.floor(rounded);
+    let cents = Math.round((rounded - dollars) * 100);
+
+    if (cents < 10) return dollars + ".0" + cents;
+    return dollars + "." + cents;
+  }
+
+  const formDiv = document.getElementById("orderForm");
+  for (const item in prices) {
+    const label = document.createElement("label");
+    label.setAttribute("for", "qty_" + item);
+    label.textContent = item.charAt(0).toUpperCase() + item.slice(1) + ":";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.value = "0";
+    input.id = "qty_" + item;
+
+    formDiv.appendChild(label);
+    formDiv.appendChild(input);
+  }
+
+  document.getElementById("placeOrderBtn").addEventListener("click", calculateOrder);
+
+  function calculateOrder() {
+    for (const item in prices) {
+      const val = parseInt(document.getElementById("qty_" + item).value);
+      quantities[item] = isNaN(val) ? 0 : val;
+    }
+
+    const numDogs = quantities.hotdogs;
+    const numFries = quantities.fries;
+    const numSoda = quantities.drinks;
+
+    const mealDeals = Math.min(numDogs, numFries, numSoda);
+
+    const remainingDogs = numDogs - mealDeals;
+    const remainingFries = numFries - mealDeals;
+    const remainingSoda = numSoda - mealDeals;
+
+    const subtotalBeforeDiscount =
+      (mealDeals * MEAL_DEAL_PRICE) +
+      (remainingDogs * prices.hotdogs) +
+      (remainingFries * prices.fries) +
+      (remainingSoda * prices.drinks);
+
+    let discount = 0;
+    let subtotalAfterDiscount = subtotalBeforeDiscount;
+    if (subtotalBeforeDiscount >= 30) {
+      discount = subtotalBeforeDiscount * 0.10;
+      subtotalAfterDiscount = subtotalBeforeDiscount - discount;
+    }
+
+    const tax = subtotalAfterDiscount * TAX_RATE;
+    const finalTotal = subtotalAfterDiscount + tax;
+
+    const dogsTotal = numDogs * prices.hotdogs;
+    const friesTotal = numFries * prices.fries;
+    const drinksTotal = numSoda * prices.drinks;
+
+    let out = "<h2>Order Summary</h2>";
+
+    out += "Hotdogs: " + numDogs + " — $" + showMoney(dogsTotal) + "<br>";
+    out += "Fries: " + numFries + " — $" + showMoney(friesTotal) + "<br>";
+    out += "Drinks: " + numSoda + " — $" + showMoney(drinksTotal) + "<br><br>";
+
+    out += "Meal deals applied: " + mealDeals + " @ $" + showMoney(MEAL_DEAL_PRICE) + "<br><br>";
+
+    out += "Subtotal before discount: $" + showMoney(subtotalBeforeDiscount) + "<br>";
+    out += "Discount: $" + showMoney(discount) + "<br>";
+    out += "Subtotal after discount: $" + showMoney(subtotalAfterDiscount) + "<br>";
+    out += "Tax (6.25%): $" + showMoney(tax) + "<br>";
+    out += "<h3>Final Total: $" + showMoney(finalTotal) + "</h3>";
+
+    document.getElementById("output").innerHTML = out;
+  }
+</script>
+
+</body>
+</html>
